@@ -34,3 +34,12 @@ These rules apply for the full session.
 
 - Root `AGENTS.md` is the repo instruction source of truth.
 - Root `CLAUDE.md` should remain a symlink to `AGENTS.md`.
+  
+
+## Personal Development
+
+Read and follow [PERSONAL_RULES.md](./PERSONAL_RULES.md)
+before starting any development task.
+
+Personal rules supplement the upstream repository guidelines.
+If any rules conflict, ask the user for clarification.
