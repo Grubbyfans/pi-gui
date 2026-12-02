@@ -5,6 +5,7 @@ import {
   type TaskWorkbenchTemplate,
   type ToolRef,
 } from "../../../contracts/workbench";
+import { translate, type Translate } from "../../i18n";
 import { EMPTY_FILE_TABS, openFile, openFileAtLine } from "./file-workbench-state";
 
 export interface WorkspaceFileReference {
@@ -47,11 +48,16 @@ export function restoreWorkbenchView(
   fallback: TaskWorkbenchTemplate,
   saved: TaskWorkbenchTemplate | null,
   pendingActions: readonly WorkbenchAction[],
+  t: Translate = translate,
 ): { readonly view: TaskWorkbenchTemplate; readonly error: string } {
-  return applyWorkbenchActions(saved ?? fallback, pendingActions);
+  return applyWorkbenchActions(saved ?? fallback, pendingActions, t);
 }
 
-function actionLimitError(view: TaskWorkbenchTemplate, action: WorkbenchAction): string {
+function actionLimitError(
+  view: TaskWorkbenchTemplate,
+  action: WorkbenchAction,
+  t: Translate = translate,
+): string {
   if (
     (action.type === "set-files" && action.files.tabs.tabs.length > MAX_WORKBENCH_FILE_TABS) ||
     (action.type === "open-file" &&
@@ -59,14 +65,14 @@ function actionLimitError(view: TaskWorkbenchTemplate, action: WorkbenchAction):
       view.files.tabs.tabs.length >= MAX_WORKBENCH_FILE_TABS &&
       !view.files.tabs.tabs.includes(action.file.path))
   ) {
-    return `You have ${MAX_WORKBENCH_FILE_TABS} file tabs open. Close a file tab before opening another.`;
+    return t("workbench.file-tab-limit", { count: MAX_WORKBENCH_FILE_TABS });
   }
   if (
     action.type === "open-tool" &&
     view.tools.length >= MAX_WORKBENCH_TOOLS &&
     !view.tools.some((tool) => toolRefId(tool) === toolRefId(action.tool))
   ) {
-    return "Close a tool tab before opening another.";
+    return t("workbench.tool-tab-limit");
   }
   return "";
 }
@@ -74,13 +80,14 @@ function actionLimitError(view: TaskWorkbenchTemplate, action: WorkbenchAction):
 export function applyWorkbenchActions(
   initial: TaskWorkbenchTemplate,
   actions: readonly WorkbenchAction[],
+  t: Translate = translate,
 ): { readonly view: TaskWorkbenchTemplate; readonly error: string } {
   let view = initial;
   let error = "";
   for (const action of actions) {
-    const limitError = actionLimitError(view, action);
+    const limitError = actionLimitError(view, action, t);
     if (limitError) error = limitError;
-    else view = reduceWorkbench(view, action);
+    else view = reduceWorkbench(view, action, t);
   }
   return { view, error };
 }
@@ -89,8 +96,9 @@ export function applyWorkbenchActions(
 export function reduceWorkbench(
   view: TaskWorkbenchTemplate,
   action: WorkbenchAction,
+  t: Translate = translate,
 ): TaskWorkbenchTemplate {
-  if (actionLimitError(view, action)) return view;
+  if (actionLimitError(view, action, t)) return view;
   switch (action.type) {
     case "open-tool": {
       const toolId = toolRefId(action.tool);
@@ -112,7 +120,7 @@ export function reduceWorkbench(
     }
     case "activate-tool": {
       const tool = view.tools.find((candidate) => toolRefId(candidate) === action.toolId);
-      return tool ? reduceWorkbench(view, { type: "open-tool", tool }) : view;
+      return tool ? reduceWorkbench(view, { type: "open-tool", tool }, t) : view;
     }
     case "close-tool": {
       const index = view.tools.findIndex((tool) => toolRefId(tool) === action.toolId);
@@ -154,6 +162,7 @@ export function reduceWorkbench(
       return reduceWorkbench(
         { ...view, files: { workspaceId: file.workspaceId, tabs } },
         { type: "open-tool", tool: { kind: "files" } },
+        t,
       );
     }
   }

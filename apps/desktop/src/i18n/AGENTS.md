@@ -1,6 +1,8 @@
 # Desktop i18n
 
-The desktop app ships its own translation layer under `apps/desktop/src/i18n/`, with
+The desktop app ships a translation layer whose pure core and catalogs live under
+`apps/desktop/contracts/i18n/`; React bindings and preferences remain under
+`apps/desktop/src/i18n/`, with
 no i18n framework and no build step. English is the source of truth and the fallback.
 Every other language is a partial copy of the same keys: a key a locale leaves out
 renders in English.
@@ -97,8 +99,8 @@ language the app is showing. Pass `locale` from `useTranslation()` to `Intl`.
 
 ## Coverage
 
-- Translated: Settings (every section and the Settings navigation) and the shell
-  around it (`src/app/secondary-surface.tsx`).
-- Still English: every other renderer surface, and the Electron main process (native
-  menus, dialogs, OS notifications). The preference lives in renderer `localStorage`,
-  which the main process cannot read, so main needs its own locale channel.
+- Renderer surfaces use the shared English and Simplified Chinese catalogs, including
+  conversations, sidebar, workbench, settings, extensions and scheduled tasks.
+- Native menus, dialogs and notifications follow the renderer's resolved language over
+  the validated locale IPC channel. Renderer localStorage still owns the preference.
+- The `src/i18n` pure module exports forward to the shared core for existing callers.

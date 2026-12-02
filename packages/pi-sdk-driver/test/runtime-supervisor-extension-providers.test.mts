@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { RuntimeSupervisor } from "../dist/runtime-supervisor.js";
@@ -320,6 +320,85 @@ await test("Azure, renamed to azure in Pi 1.4, still offers and saves API-key se
       delete process.env.AZURE_OPENAI_API_KEY;
     } else {
       process.env.AZURE_OPENAI_API_KEY = previousAzureKey;
+    }
+  }
+});
+
+await test("DeepSeek offers desktop API-key setup and persists it through Pi auth storage", async () => {
+  const previousDeepSeekKey = process.env.DEEPSEEK_API_KEY;
+  delete process.env.DEEPSEEK_API_KEY;
+  try {
+    const { agentDir, workspacePath } = await createAgentDir();
+    const supervisor = new RuntimeSupervisor({ agentDir });
+    const workspace = { workspaceId: "workspace-1", path: workspacePath };
+
+    const before = await supervisor.getRuntimeSnapshot(workspace);
+    const deepseek = before.providers.find((provider) => provider.id === "deepseek");
+    assert.equal(deepseek?.apiKeySetupSupported, true, "DeepSeek should offer API-key setup");
+    assert.equal(deepseek?.authSource, "none");
+
+    const after = await supervisor.setProviderApiKey(workspace, "deepseek", "test-deepseek-key");
+    const saved = after.providers.find((provider) => provider.id === "deepseek");
+    assert.equal(saved?.hasAuth, true, "DeepSeek should be connected after saving an API key");
+    assert.equal(saved?.authSource, "auth_file");
+    assert.ok(
+      after.models.some((model) => model.providerId === "deepseek" && model.available),
+      "DeepSeek models should become available after connecting",
+    );
+
+    assert.equal(JSON.stringify(after).includes("test-deepseek-key"), false);
+    const replaced = await supervisor.setProviderApiKey(
+      workspace,
+      "deepseek",
+      "replacement-deepseek-key",
+    );
+    assert.equal(replaced.providers.find((provider) => provider.id === "deepseek")?.hasAuth, true);
+    const stored = JSON.parse(await readFile(join(agentDir, "auth.json"), "utf8")) as Record<
+      string,
+      unknown
+    >;
+    assert.deepEqual(stored.deepseek, { type: "api_key", key: "replacement-deepseek-key" });
+    assert.equal(JSON.stringify(replaced).includes("replacement-deepseek-key"), false);
+
+    // A fresh runtime reads the key back from auth.json, so the setting survives a reload.
+    const reopened = await supervisor.refreshRuntime(workspace);
+    assert.equal(
+      reopened.providers.find((provider) => provider.id === "deepseek")?.authSource,
+      "auth_file",
+    );
+
+    const removed = await supervisor.logout(workspace, "deepseek");
+    assert.equal(
+      removed.providers.find((provider) => provider.id === "deepseek")?.hasAuth,
+      false,
+      "Removing the saved key should disconnect DeepSeek",
+    );
+    assert.equal(
+      removed.models.some((model) => model.providerId === "deepseek" && model.available),
+      false,
+    );
+    process.env.DEEPSEEK_API_KEY = "test-deepseek-env-key";
+    const fromEnvironment = await supervisor.refreshRuntime(workspace);
+    assert.equal(
+      fromEnvironment.providers.find((provider) => provider.id === "deepseek")?.authSource,
+      "env",
+    );
+    assert.equal(
+      fromEnvironment.models.some((model) => model.providerId === "deepseek" && model.available),
+      true,
+    );
+    await supervisor.setProviderApiKey(workspace, "deepseek", "saved-over-env");
+    const fallback = await supervisor.logout(workspace, "deepseek");
+    assert.equal(
+      fallback.providers.find((provider) => provider.id === "deepseek")?.authSource,
+      "env",
+    );
+    assert.equal(JSON.stringify(fallback).includes("test-deepseek-env-key"), false);
+  } finally {
+    if (previousDeepSeekKey === undefined) {
+      delete process.env.DEEPSEEK_API_KEY;
+    } else {
+      process.env.DEEPSEEK_API_KEY = previousDeepSeekKey;
     }
   }
 });

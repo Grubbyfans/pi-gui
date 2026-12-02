@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import {
   useCallback,
   useEffect,
@@ -49,6 +50,7 @@ interface UseNewThreadControllerParams {
 }
 
 export function useNewThreadController(params: UseNewThreadControllerParams) {
+  const { t } = useTranslation();
   const {
     api,
     snapshot,
@@ -101,10 +103,14 @@ export function useNewThreadController(params: UseNewThreadControllerParams) {
   const setExtensionFlag = useCallback((name: string, value: boolean | string) => {
     setExtensionFlagEdits((current) => ({ ...current, [name]: value }));
   }, []);
-  const modelOnboarding = deriveModelOnboardingState(runtime, {
-    provider: resolvedProvider,
-    modelId: resolvedModelId,
-  });
+  const modelOnboarding = deriveModelOnboardingState(
+    runtime,
+    {
+      provider: resolvedProvider,
+      modelId: resolvedModelId,
+    },
+    t,
+  );
 
   const focusComposer = useCallback(() => {
     window.requestAnimationFrame(() => {
@@ -295,13 +301,13 @@ export function useNewThreadController(params: UseNewThreadControllerParams) {
     if (modelOnboarding.requiresModelSelection) {
       return;
     }
-    const treeCommand = parseTreeComposerCommand(prompt);
+    const treeCommand = parseTreeComposerCommand(prompt, t);
     if (treeCommand?.type === "error") {
       setComposerError(treeCommand.message);
       return;
     }
     if (treeCommand?.type === "tree") {
-      setComposerError("/tree is only available inside an existing session.");
+      setComposerError(t("threads.treeExistingOnly"));
       return;
     }
     const input: StartThreadInput = {

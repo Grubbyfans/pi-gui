@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { resolveLocale } from "../../src/i18n/preference";
 import { translatorFor } from "../../src/i18n/translate";
@@ -7,6 +8,7 @@ import {
   launchDesktop,
   makeUserDataDir,
   makeWorkspace,
+  seedAgentDir,
 } from "../helpers/electron-app";
 
 const english = translatorFor("en");
@@ -48,7 +50,18 @@ test("Settings switches to Simplified Chinese and back, and the choice survives 
   test.setTimeout(90_000);
   const userDataDir = await makeUserDataDir();
   const workspacePath = await makeWorkspace("settings-language");
-  const launch = () => launchDesktop(userDataDir, { initialWorkspaces: [workspacePath] });
+  const agentDir = join(userDataDir, "agent");
+  await seedAgentDir(agentDir, {
+    withOpenAiAuth: false,
+    withDefaultModel: false,
+    enabledModels: [],
+  });
+  const launch = () =>
+    launchDesktop(userDataDir, {
+      agentDir,
+      initialWorkspaces: [workspacePath],
+      scrubProviderEnv: true,
+    });
 
   const firstRun = await launch();
   try {
@@ -73,12 +86,33 @@ test("Settings switches to Simplified Chinese and back, and the choice survives 
     await expect(surface).toContainText(chinese("settings.appearance.transparency.title"));
     await expect(surface).not.toContainText(english("settings.appearance.transparency.title"));
 
+    const nativeLabels = await firstRun.electronApp.evaluate(
+      ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
+    );
+    expect(nativeLabels).toContain(chinese("native.file"));
+    expect(nativeLabels).toContain(chinese("common.edit"));
+
     // Other pages read Chinese too.
     await surface.getByRole("button", { name: chinese("settings.nav.notifications") }).click();
     await expect(
       surface.getByRole("heading", { name: chinese("settings.nav.notifications") }),
     ).toBeVisible();
     await surface.getByRole("button", { name: chinese("settings.nav.appearance") }).click();
+    await window
+      .getByRole("button", { name: chinese("secondarySurface.backToApp"), exact: true })
+      .click();
+    await expect(window.locator(".sidebar")).toContainText(chinese("common.newThread"));
+    await expect(
+      window.getByRole("button", { name: chinese("common.newThread"), exact: true }).last(),
+    ).toBeVisible();
+    await window
+      .getByRole("button", { name: chinese("common.newThread"), exact: true })
+      .last()
+      .click();
+    await expect(window.getByLabel(chinese("threads.newPrompt"))).toBeVisible();
+    await expect(
+      window.getByRole("button", { name: chinese("composer.noModelsAvailable"), exact: true }),
+    ).toBeVisible();
   } finally {
     await firstRun.close();
   }
@@ -97,6 +131,10 @@ test("Settings switches to Simplified Chinese and back, and the choice survives 
     await expect(surface.getByRole("heading", { name: "Appearance" })).toBeVisible();
     await expect(surface).toContainText("Window transparency");
     await expect(surface).not.toContainText(chinese("settings.appearance.transparency.title"));
+    const nativeLabels = await secondRun.electronApp.evaluate(
+      ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
+    );
+    expect(nativeLabels).toContain(english("native.file"));
   } finally {
     await secondRun.close();
   }

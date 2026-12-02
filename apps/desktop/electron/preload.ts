@@ -119,6 +119,7 @@ ipcRenderer.on(desktopIpc.appCommand, (_event, command: PiDesktopCommand) => {
 });
 
 contextBridge.exposeInMainWorld("piApp", {
+  setLocale: (locale: string) => ipcRenderer.invoke(desktopIpc.setLocale, locale) as Promise<void>,
   platform: process.platform,
   drawsWindowControls: process.argv.includes(drawWindowControlsArgument),
   versions: process.versions,

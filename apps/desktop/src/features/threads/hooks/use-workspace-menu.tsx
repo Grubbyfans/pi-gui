@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import {
   useEffect,
   useRef,
@@ -51,6 +52,7 @@ export interface WorkspaceMenuState {
 }
 
 export function useWorkspaceMenu(params: UseWorkspaceMenuParams): WorkspaceMenuState {
+  const { t } = useTranslation();
   const { api, setSnapshot, updateSnapshot } = params;
 
   const [workspaceMenuId, setWorkspaceMenuId] = useState<string | null>(null);
@@ -141,9 +143,7 @@ export function useWorkspaceMenu(params: UseWorkspaceMenuParams): WorkspaceMenuS
   };
 
   const removeWorkspace = (workspace: WorkspaceRecord) => {
-    const confirmed = window.confirm(
-      `Remove ${workspace.name} from pi-gui? This will not delete any files.`,
-    );
+    const confirmed = window.confirm(t("threads.removeFolderConfirm", { name: workspace.name }));
     setWorkspaceMenuId(null);
     setWorkspaceRenameId(null);
     if (!confirmed || !api) {
@@ -173,9 +173,7 @@ export function useWorkspaceMenu(params: UseWorkspaceMenuParams): WorkspaceMenuS
   };
 
   const removeWorktree = (workspaceId: string, worktree: WorktreeRecord) => {
-    const confirmed = window.confirm(
-      `Remove worktree ${worktree.name}? This removes the git worktree from disk.`,
-    );
+    const confirmed = window.confirm(t("threads.removeWorktreeConfirm", { name: worktree.name }));
     if (!confirmed || !api) {
       return;
     }

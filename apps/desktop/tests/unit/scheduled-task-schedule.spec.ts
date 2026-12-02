@@ -1,3 +1,4 @@
+import { translatorFor } from "../../contracts/i18n/translate";
 import { expect, test } from "@playwright/test";
 import {
   nextRunAt,
@@ -175,4 +176,20 @@ test("scheduledTaskSchedulesEqual ignores title-only identity and catches zone c
   };
   expect(scheduledTaskSchedulesEqual(daily, { ...daily })).toBe(true);
   expect(scheduledTaskSchedulesEqual(daily, { ...daily, timeZone: "UTC" })).toBe(false);
+});
+
+test("schedule presentation follows the selected language while default tool copy stays English", () => {
+  const chinese = { t: translatorFor("zh-CN"), locale: "zh-CN" };
+  const schedule = { kind: "interval", everyMs: 120_000 } as const;
+  expect(formatScheduledTaskRecurrence(schedule)).toBe("Every 2 minutes");
+  expect(formatScheduledTaskRecurrence(schedule, chinese)).toBe("每 2 分钟");
+  const now = new Date("2026-12-02T00:00:00Z");
+  expect(formatScheduledTaskNextRun("2026-12-02T01:00:00Z", now, chinese)).toBe("1 小时后执行");
+  expect(formatScheduledTaskNextRun("2026-12-02T00:00:00Z", now, chinese)).toBe("即将执行");
+  expect(
+    formatScheduledTaskRecurrence(
+      { kind: "weekly", days: [1, 3], hour: 9, minute: 0, timeZone: "Asia/Shanghai" },
+      chinese,
+    ),
+  ).toContain("周一");
 });

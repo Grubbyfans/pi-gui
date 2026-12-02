@@ -1,3 +1,4 @@
+import { nativeTranslate as t } from "./native-i18n";
 import { app, net, Notification, shell } from "electron";
 
 // /releases/latest skips drafts and prereleases, so stable installs are only
@@ -37,8 +38,8 @@ export function showUpdateNotification(
     return;
   }
   const notification = new Notification({
-    title: "pi-gui Release Available",
-    body: `Version ${latestVersion} is available (you have ${currentVersion}). Click to view the release.`,
+    title: t("native.releaseTitle"),
+    body: t("native.releaseBody", { latest: latestVersion, current: currentVersion }),
   });
   notification.on("click", () => {
     void openReleasesPage(releaseUrl).catch((error: unknown) => {
@@ -65,22 +66,22 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
   } catch (error) {
     const message =
       error instanceof Error && error.name === "AbortError"
-        ? "The update check timed out."
+        ? t("native.updateTimeout")
         : error instanceof Error
           ? error.message
-          : "The update check could not reach GitHub.";
+          : t("native.updateUnreachable");
     return { status: "error", message };
   } finally {
     clearTimeout(timeout);
   }
 
   if (res.status === 404) {
-    return { status: "error", message: "No stable pi-gui release has been published yet." };
+    return { status: "error", message: t("native.noRelease") };
   }
   if (!res.ok) {
     return {
       status: "error",
-      message: `GitHub Releases returned ${res.status}.`,
+      message: t("native.releaseStatus", { status: res.status }),
     };
   }
 
@@ -88,13 +89,13 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
   try {
     release = (await res.json()) as GitHubRelease;
   } catch {
-    return { status: "error", message: "GitHub Releases returned an unreadable response." };
+    return { status: "error", message: t("native.releaseUnreadable") };
   }
 
   if (!release?.tag_name) {
     return {
       status: "error",
-      message: "GitHub Releases did not return any published versions.",
+      message: t("native.noVersions"),
     };
   }
 

@@ -241,22 +241,25 @@ function ProviderApiKeyDialog({
     provider.authSource === "auth_file"
       ? t("providers.manageKey")
       : t("settings.provider.action.setApiKey");
-  const body =
-    provider.authSource === "auth_file"
-      ? t("providers.replaceKey", { name: provider.name })
-      : t("providers.saveKey", { name: provider.name });
+  const hasSavedKey = provider.authSource === "auth_file";
+  const body = hasSavedKey
+    ? t("providers.replaceKey", { name: provider.name })
+    : t("providers.saveKey", { name: provider.name });
 
   return (
     <div className="extension-dialog-backdrop">
       <div className="extension-dialog" data-testid="provider-api-key-dialog">
         <div className="extension-dialog__title">{title}</div>
         <p className="extension-dialog__body">{body}</p>
+        {hasSavedKey ? (
+          <p className="extension-dialog__body">{t("providers.savedKeyMasked")}</p>
+        ) : null}
         <input
           aria-label={t("ui.valueAPIKey", { name: provider.name })}
           autoFocus
           className="settings-search"
           disabled={pending}
-          placeholder={t("ui.enterAPIKey")}
+          placeholder={hasSavedKey ? t("providers.enterNewKeyToReplace") : t("ui.enterAPIKey")}
           type="password"
           value={draft}
           onChange={(event) => onChangeDraft(event.target.value)}

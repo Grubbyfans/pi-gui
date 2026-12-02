@@ -1,14 +1,23 @@
+import { translate, type Translate } from "../../i18n";
 import type {
   RuntimeExtensionRecord,
   RuntimeSourceScope,
 } from "@pi-gui/session-driver/runtime-types";
 
-export function extensionSourceSummary(extension: RuntimeExtensionRecord): string {
-  return `${extensionScopeLabel(extension)} · ${extension.sourceInfo.origin}`;
+export function extensionSourceSummary(
+  extension: RuntimeExtensionRecord,
+  t: Translate = translate,
+): string {
+  return `${extensionScopeLabel(extension, t)} · ${extension.sourceInfo.origin}`;
 }
 
-export const PI_GUI_TOOLS_LABEL = "pi-gui tools";
-export const PI_ADDONS_LABEL = "Built into pi";
+export function piGuiToolsLabel(t: Translate = translate): string {
+  return t("extensions.piGuiTools");
+}
+
+export function piAddonsLabel(t: Translate = translate): string {
+  return t("extensions.builtIntoPi");
+}
 
 /** Extensions pi-gui itself adds to every session; switched on and off app-wide. */
 export function isPiGuiBuiltinExtension(extension: RuntimeExtensionRecord): boolean {
@@ -27,26 +36,32 @@ export function isPiAddonExtension(extension: RuntimeExtensionRecord): boolean {
   return extension.sourceInfo.source === "builtin" && extension.path.startsWith("builtin:");
 }
 
-export function extensionScopeLabel(extension: RuntimeExtensionRecord): string {
-  if (isPiGuiBuiltinExtension(extension)) return PI_GUI_TOOLS_LABEL;
-  if (isPiAddonExtension(extension)) return PI_ADDONS_LABEL;
+export function extensionScopeLabel(
+  extension: RuntimeExtensionRecord,
+  t: Translate = translate,
+): string {
+  if (isPiGuiBuiltinExtension(extension)) return piGuiToolsLabel(t);
+  if (isPiAddonExtension(extension)) return piAddonsLabel(t);
   return extension.sourceInfo.scope;
 }
 
 /** Group heading for where a skill or extension was discovered. */
-export function sourceScopeGroupLabel(scope: RuntimeSourceScope): string {
+export function sourceScopeGroupLabel(scope: RuntimeSourceScope, t: Translate = translate): string {
   switch (scope) {
     case "project":
-      return "Workspace";
+      return t("extensions.groupWorkspace");
     case "user":
-      return "User";
+      return t("extensions.groupUser");
     case "temporary":
-      return "This session";
+      return t("extensions.groupThisSession");
   }
 }
 
-export function extensionGroupLabel(extension: RuntimeExtensionRecord): string {
-  if (isPiGuiBuiltinExtension(extension)) return PI_GUI_TOOLS_LABEL;
-  if (isPiAddonExtension(extension)) return PI_ADDONS_LABEL;
-  return sourceScopeGroupLabel(extension.sourceInfo.scope);
+export function extensionGroupLabel(
+  extension: RuntimeExtensionRecord,
+  t: Translate = translate,
+): string {
+  if (isPiGuiBuiltinExtension(extension)) return piGuiToolsLabel(t);
+  if (isPiAddonExtension(extension)) return piAddonsLabel(t);
+  return sourceScopeGroupLabel(extension.sourceInfo.scope, t);
 }

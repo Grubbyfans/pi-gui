@@ -325,78 +325,146 @@ function joinNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }
 
-export function formatScheduledTaskRecurrence(schedule: ScheduledTaskSchedule): string {
+export interface ScheduledTaskCopy {
+  readonly locale: string;
+  readonly t: (
+    key:
+      | "scheduled.onceAt"
+      | "scheduled.everyDays"
+      | "scheduled.everyHours"
+      | "scheduled.everyMinuteCount"
+      | "scheduled.dailyAt"
+      | "scheduled.weeklyAt"
+      | "scheduled.dueNow"
+      | "scheduled.nextUnderMinute"
+      | "scheduled.nextMinutes"
+      | "scheduled.nextHours"
+      | "scheduled.nextDays"
+      | "scheduled.once"
+      | "scheduled.paused",
+    params?: Record<string, string | number>,
+  ) => string;
+}
+
+export function formatScheduledTaskRecurrence(
+  schedule: ScheduledTaskSchedule,
+  copy?: ScheduledTaskCopy,
+): string {
   if (schedule.kind === "once") {
     const at = Date.parse(schedule.at);
     if (Number.isNaN(at)) {
-      return "Once";
+      return copy?.t("scheduled.once") ?? "Once";
     }
-    return `Once at ${new Date(at).toLocaleString(undefined, {
+    const time = new Date(at).toLocaleString(copy?.locale, {
       month: "short",
       day: "numeric",
       year: "numeric",
       hour: "numeric",
       minute: "2-digit",
-    })}`;
+    });
+    return copy?.t("scheduled.onceAt", { time }) ?? `Once at ${time}`;
   }
   if (schedule.kind === "interval") {
     const minutes = Math.round(schedule.everyMs / 60_000);
     if (minutes % (24 * 60) === 0) {
       const days = minutes / (24 * 60);
-      return days === 1 ? "Every day" : `Every ${days} days`;
+      return (
+        copy?.t("scheduled.everyDays", { count: days }) ??
+        (days === 1 ? "Every day" : `Every ${days} days`)
+      );
     }
     if (minutes % 60 === 0) {
       const hours = minutes / 60;
-      return hours === 1 ? "Every hour" : `Every ${hours} hours`;
+      return (
+        copy?.t("scheduled.everyHours", { count: hours }) ??
+        (hours === 1 ? "Every hour" : `Every ${hours} hours`)
+      );
     }
-    return minutes === 1 ? "Every minute" : `Every ${minutes} minutes`;
+    return (
+      copy?.t("scheduled.everyMinuteCount", { count: minutes }) ??
+      (minutes === 1 ? "Every minute" : `Every ${minutes} minutes`)
+    );
   }
-  const time = formatClockTime(schedule.hour, schedule.minute);
+  const time = copy
+    ? new Intl.DateTimeFormat(copy.locale, {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }).format(new Date(Date.UTC(2024, 0, 1, schedule.hour, schedule.minute)))
+    : formatClockTime(schedule.hour, schedule.minute);
   if (schedule.kind === "daily") {
-    return `Daily at ${time}`;
+    return copy?.t("scheduled.dailyAt", { time }) ?? `Daily at ${time}`;
   }
   const names = [...schedule.days]
     .sort((left, right) => left - right)
-    .map((day) => WEEKDAY_SHORT[day]!);
-  return `${joinNames(names)} at ${time}`;
+    .map((day) =>
+      copy
+        ? new Intl.DateTimeFormat(copy.locale, { weekday: "short", timeZone: "UTC" }).format(
+            new Date(Date.UTC(2024, 0, 7 + day)),
+          )
+        : WEEKDAY_SHORT[day]!,
+    );
+  return (
+    copy?.t("scheduled.weeklyAt", {
+      days: new Intl.ListFormat(copy.locale, { style: "short", type: "conjunction" }).format(names),
+      time,
+    }) ?? `${joinNames(names)} at ${time}`
+  );
 }
 
-export function formatScheduledTaskNextRun(nextRunAt: string, now = new Date()): string {
+export function formatScheduledTaskNextRun(
+  nextRunAt: string,
+  now = new Date(),
+  copy?: ScheduledTaskCopy,
+): string {
   const timestamp = Date.parse(nextRunAt);
   if (Number.isNaN(timestamp)) {
     return "";
   }
   const diffMs = timestamp - now.getTime();
   if (diffMs <= 0) {
-    return "Due now";
+    return copy?.t("scheduled.dueNow") ?? "Due now";
   }
   const diffMinutes = Math.floor(diffMs / 60_000);
   if (diffMinutes < 1) {
-    return "Next run in under a minute";
+    return copy?.t("scheduled.nextUnderMinute") ?? "Next run in under a minute";
   }
   if (diffMinutes < 60) {
-    return `Next run in ${diffMinutes} minute${diffMinutes === 1 ? "" : "s"}`;
+    return (
+      copy?.t("scheduled.nextMinutes", { count: diffMinutes }) ??
+      `Next run in ${diffMinutes} minute${diffMinutes === 1 ? "" : "s"}`
+    );
   }
   const diffHours = Math.floor(diffMinutes / 60);
   if (diffHours < 24) {
-    return `Next run in ${diffHours} hour${diffHours === 1 ? "" : "s"}`;
+    return (
+      copy?.t("scheduled.nextHours", { count: diffHours }) ??
+      `Next run in ${diffHours} hour${diffHours === 1 ? "" : "s"}`
+    );
   }
   const diffDays = Math.floor(diffHours / 24);
-  return `Next run in ${diffDays} day${diffDays === 1 ? "" : "s"}`;
+  return (
+    copy?.t("scheduled.nextDays", { count: diffDays }) ??
+    `Next run in ${diffDays} day${diffDays === 1 ? "" : "s"}`
+  );
 }
 
-export function formatScheduledTaskRowMeta(task: ScheduledTaskRecord, now = new Date()): string {
-  const recurrence = formatScheduledTaskRecurrence(task.schedule);
+export function formatScheduledTaskRowMeta(
+  task: ScheduledTaskRecord,
+  now = new Date(),
+  copy?: ScheduledTaskCopy,
+): string {
+  const recurrence = formatScheduledTaskRecurrence(task.schedule, copy);
   if (task.status === "completed") {
     return recurrence;
   }
   if (task.status === "paused") {
-    return `${recurrence} · Paused`;
+    return `${recurrence} · ${copy?.t("scheduled.paused") ?? "Paused"}`;
   }
   if (!task.nextRunAt) {
     return recurrence;
   }
-  return `${recurrence} · ${formatScheduledTaskNextRun(task.nextRunAt, now)}`;
+  return `${recurrence} · ${formatScheduledTaskNextRun(task.nextRunAt, now, copy)}`;
 }
 
 export function nonCompletedBindingForSession(

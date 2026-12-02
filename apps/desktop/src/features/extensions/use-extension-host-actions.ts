@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SessionRef } from "@pi-gui/session-driver/types";
+import { useTranslation } from "../../i18n";
 import type { PiDesktopApi } from "../../../contracts/ipc";
 import type { useWorkbench } from "../workbench/use-workbench";
 
@@ -18,6 +19,9 @@ export function useExtensionHostActions({
   readonly workbench: ReturnType<typeof useWorkbench>;
   readonly flushComposerDraftAsync: (target: SessionRef) => Promise<void>;
 }) {
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [fileError, setFileError] = useState<{
     readonly target: SessionRef;
     readonly message: string;
@@ -34,10 +38,9 @@ export function useExtensionHostActions({
   const beforePrepareTaskDraft = useCallback(async () => {
     const draftTarget = target;
     if (!draftTarget || targetRef.current !== draftTarget)
-      throw new Error("Return to the extension's task to create a task draft.");
+      throw new Error(tRef.current("extensions.returnToTask"));
     await flushComposerDraftAsync(draftTarget);
-    if (targetRef.current !== draftTarget)
-      throw new Error("The task changed before its draft could be saved.");
+    if (targetRef.current !== draftTarget) throw new Error(tRef.current("extensions.taskChanged"));
   }, [flushComposerDraftAsync, target]);
   const handlePrepareTaskDraftPendingChange = useCallback(
     (pending: boolean, requestKey: string) => {
@@ -72,7 +75,7 @@ export function useExtensionHostActions({
             if (targetRef.current !== current || fileRequestRef.current !== request) return;
             setFileError({
               target: current,
-              message: `Couldn't open ${event.path}. ${error instanceof Error ? error.message : "Try opening the file again."}`,
+              message: `${tRef.current("extensions.couldntOpenFile", { path: event.path })} ${error instanceof Error ? error.message : tRef.current("extensions.tryOpeningFileAgain")}`,
             });
           });
       }),

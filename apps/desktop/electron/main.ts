@@ -1,3 +1,4 @@
+import { nativeTranslate as t, setNativeLocale } from "./platform/native-i18n";
 import {
   app,
   BrowserWindow,
@@ -375,9 +376,9 @@ function showMcpSignInUrl(url: string, reason: string): void {
   const options: MessageBoxOptions = {
     type: "warning",
     title: "pi-gui",
-    message: "Open this MCP sign-in link yourself",
-    detail: `${reason} Check the link before you open it:\n\n${url}`,
-    buttons: ["Copy link", "Close"],
+    message: t("native.openMcpLink"),
+    detail: t("native.checkMcpLink", { reason, url }),
+    buttons: [t("native.copyLink"), t("common.close")],
     defaultId: 0,
     cancelId: 1,
   };
@@ -734,11 +735,11 @@ async function pickWorkspacePathViaDialog(
   const result = window
     ? await dialog.showOpenDialog(window, {
         properties: ["openDirectory"],
-        title: "Open workspace folder",
+        title: t("native.openWorkspace"),
       })
     : await dialog.showOpenDialog({
         properties: ["openDirectory"],
-        title: "Open workspace folder",
+        title: t("native.openWorkspace"),
       });
   if (result.canceled || result.filePaths.length === 0) {
     return undefined;
@@ -787,9 +788,9 @@ async function runManualUpdateCheck(): Promise<void> {
       const choice = await showDialog({
         type: "info",
         title: "pi-gui",
-        message: `Version ${result.latestVersion} is available.`,
-        detail: `You have ${result.currentVersion}.`,
-        buttons: ["Download", "Later"],
+        message: t("native.updateAvailable", { version: result.latestVersion }),
+        detail: t("native.currentVersion", { version: result.currentVersion }),
+        buttons: [t("native.download"), t("native.later")],
         defaultId: 0,
         cancelId: 1,
       });
@@ -803,8 +804,8 @@ async function runManualUpdateCheck(): Promise<void> {
       await showDialog({
         type: "info",
         title: "pi-gui",
-        message: `You're up to date on version ${result.currentVersion}.`,
-        buttons: ["OK"],
+        message: t("native.upToDate", { version: result.currentVersion }),
+        buttons: [t("native.ok")],
       });
       return;
     }
@@ -812,18 +813,18 @@ async function runManualUpdateCheck(): Promise<void> {
     await showDialog({
       type: "warning",
       title: "pi-gui",
-      message: "Could not check for updates right now.",
+      message: t("native.updateFailed"),
       detail: result.message,
-      buttons: ["OK"],
+      buttons: [t("native.ok")],
     });
   } catch (error) {
     console.error("pi-gui: manual update check failed:", error);
     await showDialog({
       type: "warning",
       title: "pi-gui",
-      message: "Could not check for updates right now.",
+      message: t("native.updateFailed"),
       detail: error instanceof Error ? error.message : String(error),
-      buttons: ["OK"],
+      buttons: [t("native.ok")],
     }).catch(() => undefined);
   }
 }
@@ -837,11 +838,11 @@ function installApplicationMenu(): void {
     {
       label: app.name,
       submenu: [
-        { role: "about" },
+        { role: "about", label: t("native.about") },
         { type: "separator" },
         {
           id: CHECK_FOR_UPDATES_MENU_ITEM_ID,
-          label: "Check for Updates…",
+          label: t("native.checkUpdates"),
           click: () => {
             void runManualUpdateCheck().catch((error: unknown) => {
               console.error("[main] runManualUpdateCheck failed", error);
@@ -849,20 +850,20 @@ function installApplicationMenu(): void {
           },
         },
         { type: "separator" },
-        { role: "services" },
+        { role: "services", label: t("native.services") },
         { type: "separator" },
-        { role: "hide" },
-        { role: "hideOthers" },
-        { role: "unhide" },
+        { role: "hide", label: t("native.hide") },
+        { role: "hideOthers", label: t("native.hideOthers") },
+        { role: "unhide", label: t("native.showAll") },
         { type: "separator" },
-        { role: "quit" },
+        { role: "quit", label: t("native.quit") },
       ],
     },
     {
-      label: "File",
+      label: t("native.file"),
       submenu: [
         {
-          label: "New Thread",
+          label: t("common.newThread"),
           accelerator: "CommandOrControl+N",
           click: () => {
             const window = BrowserWindow.getFocusedWindow() ?? mainWindow;
@@ -871,7 +872,7 @@ function installApplicationMenu(): void {
         },
         {
           id: NEW_WINDOW_MENU_ITEM_ID,
-          label: "New Window",
+          label: t("native.newWindow"),
           accelerator: "CommandOrControl+Shift+N",
           click: () => {
             createAppWindow(windowOwner.foregroundView());
@@ -880,7 +881,7 @@ function installApplicationMenu(): void {
         { type: "separator" },
         {
           id: OPEN_FOLDER_MENU_ITEM_ID,
-          label: "Open Folder…",
+          label: t("palette.openFolder"),
           accelerator: "Command+O",
           click: () => {
             void pickWorkspaceViaDialog(mainWindow).catch((error: unknown) => {
@@ -889,36 +890,75 @@ function installApplicationMenu(): void {
           },
         },
         { type: "separator" },
-        { role: "close" },
+        { role: "close", label: t("common.close") },
       ],
     },
-    { role: "editMenu" },
+    { role: "editMenu", label: t("common.edit") },
     {
-      label: "View",
+      label: t("native.view"),
       submenu: [
         // Cmd+R toggles Review and Shift+Cmd+R renames the thread, so neither
         // reload has a shortcut.
         {
-          label: "Reload",
+          label: t("composer.cmd.reload.title"),
           click: () => BrowserWindow.getFocusedWindow()?.webContents.reload(),
         },
         {
-          label: "Force Reload",
+          label: t("native.forceReload"),
           click: () => BrowserWindow.getFocusedWindow()?.webContents.reloadIgnoringCache(),
         },
-        { role: "toggleDevTools" },
+        { role: "toggleDevTools", label: t("native.devTools") },
         { type: "separator" },
-        { role: "resetZoom" },
-        { role: "zoomIn" },
-        { role: "zoomOut" },
+        { role: "resetZoom", label: t("native.resetZoom") },
+        { role: "zoomIn", label: t("native.zoomIn") },
+        { role: "zoomOut", label: t("native.zoomOut") },
         { type: "separator" },
-        { role: "togglefullscreen" },
+        { role: "togglefullscreen", label: t("native.fullscreen") },
       ],
     },
-    { role: "windowMenu" },
+    { role: "windowMenu", label: t("native.window") },
   ];
 
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  const menu = Menu.buildFromTemplate(template);
+  const translateRoles = (items: readonly Electron.MenuItem[]) => {
+    for (const item of items) {
+      switch (item.role?.toLowerCase()) {
+        case "undo":
+          item.label = t("native.undo");
+          break;
+        case "redo":
+          item.label = t("native.redo");
+          break;
+        case "cut":
+          item.label = t("native.cut");
+          break;
+        case "copy":
+          item.label = t("common.copy");
+          break;
+        case "paste":
+          item.label = t("native.paste");
+          break;
+        case "selectall":
+          item.label = t("native.selectAll");
+          break;
+        case "minimize":
+          item.label = t("windowControls.minimize");
+          break;
+        case "zoom":
+          item.label = t("windowControls.maximize");
+          break;
+        case "front":
+          item.label = t("native.bringAllToFront");
+          break;
+        case "close":
+          item.label = t("common.close");
+          break;
+      }
+      if (item.submenu) translateRoles(item.submenu.items);
+    }
+  };
+  translateRoles(menu.items);
+  Menu.setApplicationMenu(menu);
 }
 
 // Ensure npm (and other Homebrew/npm-global binaries) are available even when
@@ -1177,6 +1217,10 @@ app
         composerDraftFlush: composerDraftFlusher,
       },
       capabilities: {
+        setLocale: (locale) => {
+          setNativeLocale(locale);
+          installApplicationMenu();
+        },
         ping: () =>
           devReloadMarkersEnabled
             ? `pi desktop ready:${MAIN_DEV_RELOAD_MARKER}`
@@ -1219,11 +1263,11 @@ app
           const result = parent
             ? await dialog.showOpenDialog(parent, {
                 properties: ["openFile", "multiSelections"],
-                title: "Attach files",
+                title: t("composer.attachFiles"),
               })
             : await dialog.showOpenDialog({
                 properties: ["openFile", "multiSelections"],
-                title: "Attach files",
+                title: t("composer.attachFiles"),
               });
           if (result.canceled || result.filePaths.length === 0) {
             return undefined;
@@ -1575,8 +1619,8 @@ function promptDataUrl(message: string, placeholder: string): string {
   <div class="msg">${escapeHtml(message)}</div>
   <input id="pi-prompt-input" type="text" placeholder="${escapeHtml(placeholder)}" autofocus />
   <div class="row">
-    <button id="pi-prompt-cancel" type="button">Cancel</button>
-    <button id="pi-prompt-ok" type="button">OK</button>
+    <button id="pi-prompt-cancel" type="button">${escapeHtml(t("common.cancel"))}</button>
+    <button id="pi-prompt-ok" type="button">${escapeHtml(t("native.ok"))}</button>
   </div>
   <script>
     (function () {

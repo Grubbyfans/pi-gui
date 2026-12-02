@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import {
   type ClipboardEvent,
   type Dispatch,
@@ -49,6 +50,7 @@ interface UseSessionComposerParams {
 const EMPTY_ID_SET: ReadonlySet<string> = new Set();
 
 export function useSessionComposer(params: UseSessionComposerParams) {
+  const { t } = useTranslation();
   const {
     api,
     snapshot,
@@ -113,7 +115,7 @@ export function useSessionComposer(params: UseSessionComposerParams) {
       return;
     }
 
-    const treeCommand = parseTreeComposerCommand(composerDraft);
+    const treeCommand = parseTreeComposerCommand(composerDraft, t);
     if (treeCommand?.type === "error") {
       setSnapshot((current) =>
         current

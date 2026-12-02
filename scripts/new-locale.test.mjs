@@ -29,7 +29,7 @@ export const LOCALES = [
 
 function fixture() {
   const root = mkdtempSync(path.join(os.tmpdir(), "pi-gui-new-locale-"));
-  const i18n = path.join(root, "apps", "desktop", "src", "i18n");
+  const i18n = path.join(root, "apps", "desktop", "contracts", "i18n");
   mkdirSync(path.join(i18n, "messages"), { recursive: true });
   mkdirSync(path.join(root, "scripts"), { recursive: true });
   copyFileSync(script, path.join(root, "scripts", "new-locale.mjs"));
@@ -46,9 +46,9 @@ function run(root, ...args) {
 }
 
 const catalogOf = (root) =>
-  readFileSync(path.join(root, "apps/desktop/src/i18n/catalog.ts"), "utf8");
+  readFileSync(path.join(root, "apps/desktop/contracts/i18n/catalog.ts"), "utf8");
 const localeOf = (root, tag) =>
-  readFileSync(path.join(root, "apps/desktop/src/i18n/messages", `${tag}.ts`), "utf8");
+  readFileSync(path.join(root, "apps/desktop/contracts/i18n/messages", `${tag}.ts`), "utf8");
 
 function scaffold(t) {
   const root = fixture();
@@ -105,7 +105,7 @@ test("--check reports what still reads English, and shrinks as it is translated"
   assert.equal(run(root, "fr", "Français").status, 0);
   assert.match(run(root, "--check", "fr").stdout, /fr: 3 keys still read English:/);
 
-  const localePath = path.join(root, "apps/desktop/src/i18n/messages/fr.ts");
+  const localePath = path.join(root, "apps/desktop/contracts/i18n/messages/fr.ts");
   writeFileSync(
     localePath,
     localeOf(root, "fr").replace('"a.simple": "Simple"', '"a.simple": "Simple (fr)"'),
@@ -129,7 +129,7 @@ test("--check counts missing keys, reports every catalog without a tag, and neve
   assert.equal(run(root, "fr", "Français").status, 0);
   assert.equal(run(root, "de", "Deutsch").status, 0);
 
-  const localePath = path.join(root, "apps/desktop/src/i18n/messages/fr.ts");
+  const localePath = path.join(root, "apps/desktop/contracts/i18n/messages/fr.ts");
   writeFileSync(
     localePath,
     localeOf(root, "fr")
@@ -151,7 +151,7 @@ test("scaffolding leaves plural variants out, reads single-quoted copy, and --ch
   const root = scaffold(t);
   // Prettier single-quotes a value that contains a double quote.
   writeFileSync(
-    path.join(root, "apps/desktop/src/i18n/messages/en.ts"),
+    path.join(root, "apps/desktop/contracts/i18n/messages/en.ts"),
     `export const en = {
   "a.quoted": 'Remove "{name}"?',
   "b.count": "{count} things",
@@ -169,7 +169,7 @@ test("scaffolding leaves plural variants out, reads single-quoted copy, and --ch
   assert.match(catalogOf(root), / {4}label: "日本語 \\"JP\\"",/);
   assert.match(run(root, "--check", "ja").stdout, /ja: 2 keys still read English:/);
 
-  const localePath = path.join(root, "apps/desktop/src/i18n/messages/ja.ts");
+  const localePath = path.join(root, "apps/desktop/contracts/i18n/messages/ja.ts");
   writeFileSync(
     localePath,
     localeOf(root, "ja")

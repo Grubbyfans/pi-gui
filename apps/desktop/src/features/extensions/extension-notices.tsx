@@ -1,11 +1,16 @@
+import { translate, useTranslation, type Translate } from "../../i18n";
 import type { SessionExtensionNoticeRecord } from "../../../contracts/desktop-state";
 
 // Same words terminal pi prints before a warning or error notify; info has none.
-const LEVEL_PREFIX: Record<SessionExtensionNoticeRecord["level"], string | undefined> = {
-  info: undefined,
-  warning: "Warning:",
-  error: "Error:",
-};
+function noticeLevelPrefixes(
+  t: Translate = translate,
+): Record<SessionExtensionNoticeRecord["level"], string | undefined> {
+  return {
+    info: undefined,
+    warning: `${t("common.warning")}:`,
+    error: `${t("common.error")}:`,
+  };
+}
 
 /** Draws `ctx.ui.notify` toasts above the composer. Main adds and expires them. */
 export function ExtensionNotices({
@@ -13,11 +18,13 @@ export function ExtensionNotices({
 }: {
   readonly notices?: readonly SessionExtensionNoticeRecord[];
 }) {
+  const { t } = useTranslation();
+  const prefixes = noticeLevelPrefixes(t);
   // The live region stays mounted so screen readers announce notices as they arrive.
   return (
     <div className="extension-notices" data-testid="extension-notices" role="status">
       {notices?.map((notice) => {
-        const prefix = LEVEL_PREFIX[notice.level];
+        const prefix = prefixes[notice.level];
         return (
           <div
             className="extension-notice"

@@ -153,3 +153,9 @@ test("language tags split into primary, script and region subtags", () => {
   expect(matchSystemLocale("de-DE")).toBeUndefined();
   expect(matchSystemLocale("")).toBeUndefined();
 });
+
+test("Simplified Chinese covers every user-facing English key", () => {
+  expect(
+    [...englishKeys].filter((key) => !pluralCategory.test(key) && !Object.hasOwn(zhCN, key)),
+  ).toEqual([]);
+});

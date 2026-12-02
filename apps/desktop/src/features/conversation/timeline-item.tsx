@@ -40,6 +40,7 @@ import {
   TerminalIcon,
 } from "../../ui/icons";
 import { extensionToLanguage } from "../../ui/syntax-highlight";
+import { useTranslation, type Translate } from "../../i18n";
 
 export function TimelineItem({
   item,
@@ -146,6 +147,7 @@ function TimelineMessage({
   readonly annotationMarkers?: readonly AnnotationMarker[];
   readonly onOpenAnnotation?: OpenAnnotation;
 }) {
+  const { t } = useTranslation();
   const articleRef = useRef<HTMLElement | null>(null);
   const crossProject = useMemo(
     () => (item.role === "user" ? parseCrossProjectMessage(item.text) : null),
@@ -172,12 +174,12 @@ function TimelineMessage({
         <div className="timeline-item__user-stack">
           {scheduledOrigin ? (
             <div className="timeline-item__scheduled-origin" data-testid="sent-by-scheduled-task">
-              Sent by scheduled task
+              {t("timeline.sentByScheduledTask")}
             </div>
           ) : null}
           {crossProject ? (
             <div className="timeline-item__project-origin" data-testid="message-project-origin">
-              From project {crossProject.project}
+              {t("timeline.fromProject", { project: crossProject.project })}
             </div>
           ) : null}
           <div className="timeline-item__bubble">
@@ -188,7 +190,9 @@ function TimelineMessage({
                     <ImageAttachmentThumb
                       className="timeline-item__attachment timeline-item__attachment--image"
                       key={`${item.id}:${index}`}
-                      name={attachment.name ?? `Attachment ${index + 1}`}
+                      name={
+                        attachment.name ?? t("timeline.attachmentNumber", { number: index + 1 })
+                      }
                       src={`data:${attachment.mimeType};base64,${attachment.data}`}
                     />
                   ) : (
@@ -219,7 +223,9 @@ function TimelineMessage({
     return (
       <article className="timeline-item timeline-item--summary-card">
         <div className="timeline-item__summary-eyebrow">
-          {item.role === "branchSummary" ? "Branch summary" : "Compaction summary"}
+          {item.role === "branchSummary"
+            ? t("timeline.branchSummary")
+            : t("timeline.compactionSummary")}
         </div>
         <MessageMarkdown text={item.text} />
       </article>
@@ -243,17 +249,15 @@ function TimelineMessage({
             type="button"
             className="timeline-item__action"
             title={
-              onForkFromMessage
-                ? "Fork conversation from this point"
-                : "Fork is available when the run finishes"
+              onForkFromMessage ? t("timeline.forkFromPoint") : t("timeline.forkAvailableAfterRun")
             }
-            aria-label="Fork conversation from this point"
+            aria-label={t("timeline.forkFromPoint")}
             data-testid="fork-from-message"
             disabled={!onForkFromMessage}
             onClick={() => onForkFromMessage?.(sourceMessageIndex, item.text)}
           >
             <ForkIcon />
-            <span className="timeline-item__action-label">Fork</span>
+            <span className="timeline-item__action-label">{t("timeline.fork")}</span>
           </button>
         </div>
       ) : null}
@@ -283,6 +287,7 @@ function TimelineToolCallItem({
   readonly onToggle?: (callId: string) => void;
   readonly onViewFileInDiff?: (path: string) => void;
 }) {
+  const { t } = useTranslation();
   const hasContent = item.input !== undefined || item.output !== undefined;
   // An extension's tool shows the label it registered instead of a guess from its name.
   const extensionLabel = useExtensionToolLabel(item.toolName);
@@ -291,7 +296,7 @@ function TimelineToolCallItem({
   const diffStats = diffText ? countDiffStats(diffText) : undefined;
   const compactLabel =
     extensionLabel === undefined
-      ? buildCompactLabel(item, diffStats)
+      ? buildCompactLabel(item, diffStats, t)
       : extensionToolRowLabel(extensionLabel, item.input);
   const filePath = writeTool ? extractFilename(item.input) || undefined : undefined;
   const diffLanguage = diffText && filePath ? extensionToLanguage(filePath) : undefined;
@@ -335,12 +340,12 @@ function TimelineToolCallItem({
           ) : null}
           <span className="timeline-tool__meta-inline">
             <span className="timeline-tool__status-pip" aria-hidden="true" />
-            {`${item.toolName} \u00b7 ${statusLabel(item.status)}`}
+            {`${item.toolName} \u00b7 ${statusLabel(item.status, t)}`}
           </span>
         </button>
         {filePath && onViewFileInDiff ? (
           <button
-            aria-label={`View ${filePath} in changes`}
+            aria-label={t("timeline.viewInChanges", { path: filePath })}
             className="icon-button timeline-tool__view-in-diff"
             data-testid="timeline-tool-view-in-diff"
             type="button"
@@ -360,7 +365,7 @@ function TimelineToolCallItem({
             <ImageAttachmentThumb
               className="timeline-tool__image"
               key={`${item.callId}:${index}`}
-              name={`${item.toolName} image ${index + 1}`}
+              name={t("timeline.toolImageName", { tool: item.toolName, number: index + 1 })}
               src={image.src}
             />
           ))}
@@ -385,7 +390,7 @@ function TimelineToolCallItem({
                   className="icon-button timeline-tool__copy"
                   type="button"
                   onClick={handleCopy}
-                  aria-label="Copy"
+                  aria-label={t("common.copy")}
                 >
                   <CopyIcon />
                 </button>
@@ -399,7 +404,7 @@ function TimelineToolCallItem({
                   className="icon-button timeline-tool__copy"
                   type="button"
                   onClick={handleCopy}
-                  aria-label="Copy"
+                  aria-label={t("common.copy")}
                 >
                   <CopyIcon />
                 </button>
@@ -433,11 +438,12 @@ function toolGlyph(toolName: string) {
 function buildCompactLabel(
   item: TimelineToolCall,
   diffStats: { added: number; removed: number } | undefined,
+  t: Translate,
 ): string {
   if (isWriteTool(item.toolName)) {
     const filename = extractFilename(item.input);
     if (filename) {
-      return `Edited ${shortenPath(filename)}`;
+      return t("timeline.editedFile", { path: shortenPath(filename) });
     }
   }
   return item.label;
@@ -487,16 +493,19 @@ function formatToolContent(input: unknown, output: unknown): string {
   return parts.join("\n\n");
 }
 
-function statusLabel(status: "running" | "success" | "error") {
-  if (status === "running") return "running";
-  if (status === "success") return "done";
-  return "failed";
+function statusLabel(status: "running" | "success" | "error", t: Translate) {
+  if (status === "running") return t("timeline.toolStatusRunning");
+  if (status === "success") return t("timeline.toolStatusDone");
+  return t("timeline.toolStatusFailed");
 }
 
 function TimelineTurnMarkerItem({ item }: { readonly item: TimelineTurnMarker }) {
+  const { t } = useTranslation();
   return (
     <div className="timeline-turn-marker" data-testid="timeline-turn-marker">
-      <span className="timeline-turn-marker__label">{`Worked for ${formatWorkedDuration(item.durationMs)}`}</span>
+      <span className="timeline-turn-marker__label">
+        {t("timeline.workedFor", { duration: formatWorkedDuration(item.durationMs) })}
+      </span>
     </div>
   );
 }

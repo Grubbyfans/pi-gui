@@ -1,3 +1,4 @@
+import { useTranslation } from "../../i18n";
 import type { ScheduledTaskRecord } from "../../../contracts/desktop-state";
 import { formatScheduledTaskRowMeta } from "../../../contracts/scheduled-tasks";
 
@@ -7,11 +8,12 @@ interface ScheduledTaskChipProps {
 }
 
 export function ScheduledTaskChip({ task, onOpen }: ScheduledTaskChipProps) {
+  const { t, locale } = useTranslation();
   return (
     <div className="scheduled-task-chip" data-testid="scheduled-task-chip">
-      <span>{formatScheduledTaskRowMeta(task)}</span>
+      <span>{formatScheduledTaskRowMeta(task, new Date(), { t, locale })}</span>
       <button className="button button--secondary" type="button" onClick={onOpen}>
-        Open
+        {t("common.open")}
       </button>
     </div>
   );

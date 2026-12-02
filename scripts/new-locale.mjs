@@ -16,7 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const i18nDirectory = path.join(repoRoot, "apps", "desktop", "src", "i18n");
+const i18nDirectory = path.join(repoRoot, "apps", "desktop", "contracts", "i18n");
 const catalogPath = path.join(i18nDirectory, "catalog.ts");
 const englishPath = path.join(i18nDirectory, "messages", "en.ts");
 

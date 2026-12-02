@@ -102,6 +102,12 @@ export function I18nProvider({
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    const setLocale = window.piApp?.setLocale;
+    if (setLocale) {
+      void setLocale(locale).catch((error: unknown) => {
+        console.error("[renderer] setLocale failed", error);
+      });
+    }
     // RTL locales set `dir` in the registry; everything else stays left-to-right.
     document.documentElement.dir = textDirectionFor(locale);
   }, [locale]);

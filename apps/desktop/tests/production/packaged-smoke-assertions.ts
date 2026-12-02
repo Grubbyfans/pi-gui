@@ -1,5 +1,6 @@
 import { basename } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { translatorFor, type AppLocale } from "../../src/i18n/translate";
 import type { DesktopHarness } from "../helpers/electron-app";
 import { waitForWorkspaceByPath } from "../helpers/electron-app";
 
@@ -27,14 +28,15 @@ export async function assertPackagedAppCanStartThread(
   await waitForWorkspaceByPath(window, options.workspacePath);
   await expect(window.getByTestId("workspace-list")).toContainText(basename(options.workspacePath));
 
+  const t = translatorFor((await window.locator("html").getAttribute("lang")) as AppLocale);
   await window
     .getByRole("complementary")
-    .getByRole("button", { name: "New thread", exact: true })
+    .getByRole("button", { name: t("common.newThread"), exact: true })
     .click();
-  const prompt = window.getByLabel("New thread prompt");
+  const prompt = window.getByLabel(t("threads.newPrompt"));
   await expect(prompt).toBeVisible();
   await prompt.fill(options.promptText);
-  await window.getByRole("button", { name: "Start thread" }).click();
+  await window.getByRole("button", { name: t("threads.start") }).click();
 
   await expect(window.locator(".chat-header__title")).toHaveText(/\S+/);
   await expect(window.getByTestId("composer")).toBeFocused();

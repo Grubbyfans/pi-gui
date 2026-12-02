@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import type { SessionRef } from "@pi-gui/session-driver/types";
 import type { ComposerDraftSyncSource, DesktopAppState } from "../../../../contracts/desktop-state";
@@ -35,6 +36,9 @@ interface PendingComposerDraftWrite {
  */
 export function useComposerDraftSync(params: UseComposerDraftSyncParams) {
   const { api, snapshot, selectedSession } = params;
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const selectedSessionKey = selectedSession
     ? `${selectedSession.workspaceId}:${selectedSession.sessionId}`
     : "";
@@ -219,14 +223,14 @@ export function useComposerDraftSync(params: UseComposerDraftSyncParams) {
 
   const flushComposerDraftAsync = useCallback(
     async (target: SessionRef): Promise<void> => {
-      if (!api) throw new Error("The desktop connection is unavailable.");
+      if (!api) throw new Error(tRef.current("composer.bridgeUnavailable"));
       const sessionKey = `${target.workspaceId}:${target.sessionId}`;
       const requireCurrentSession = () => {
         if (
           currentSessionKeyRef.current !== sessionKey ||
           hydratedComposerSessionKeyRef.current !== sessionKey
         )
-          throw new Error("The task changed before its draft could be saved.");
+          throw new Error(tRef.current("composer.taskChangedBeforeSave"));
       };
       const cancelPendingWrite = () => {
         if (composerDraftWriteTimerRef.current !== null) {

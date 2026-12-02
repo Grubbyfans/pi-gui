@@ -1260,6 +1260,7 @@ async function readPackageMetadata(packageRoot: string): Promise<PackageMetadata
 const DESKTOP_API_KEY_PROVIDER_IDS = new Set([
   "azure",
   "cerebras",
+  "deepseek",
   "google",
   "groq",
   "huggingface",

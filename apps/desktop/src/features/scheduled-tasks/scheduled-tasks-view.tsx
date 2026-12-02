@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation, type Translate } from "../../i18n";
 import type {
   DesktopAppState,
   ScheduledTaskFilter,
@@ -25,12 +26,16 @@ interface ScheduledTasksViewProps {
   readonly onOpenEditor: (editor: ScheduledEditorState) => void;
 }
 
-const FILTERS: readonly { readonly id: ScheduledTaskFilter; readonly label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "active", label: "Active" },
-  { id: "paused", label: "Paused" },
-  { id: "completed", label: "Completed" },
-];
+function scheduledTaskFilters(
+  t: Translate,
+): readonly { readonly id: ScheduledTaskFilter; readonly label: string }[] {
+  return [
+    { id: "all", label: t("common.all") },
+    { id: "active", label: t("scheduled.active") },
+    { id: "paused", label: t("scheduled.paused") },
+    { id: "completed", label: t("scheduled.completed") },
+  ];
+}
 
 export function ScheduledTasksView({
   tasks,
@@ -41,6 +46,7 @@ export function ScheduledTasksView({
   onCreateWithPi,
   onOpenEditor,
 }: ScheduledTasksViewProps) {
+  const { t, locale } = useTranslation();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ScheduledTaskFilter>("all");
   const [createOpen, setCreateOpen] = useState(false);
@@ -51,10 +57,8 @@ export function ScheduledTasksView({
     <section className="canvas scheduled-tasks-view" data-testid="scheduled-tasks-view">
       <header className="view-header">
         <div>
-          <h1 className="view-header__title">Scheduled tasks</h1>
-          <p className="view-header__body">
-            Ask pi to schedule tasks, set reminders, or monitor for updates.
-          </p>
+          <h1 className="view-header__title">{t("scheduled.tasks")}</h1>
+          <p className="view-header__body">{t("scheduled.pageBody")}</p>
         </div>
         <div className="view-header__actions">
           <div className="scheduled-create">
@@ -66,7 +70,7 @@ export function ScheduledTasksView({
               aria-expanded={createOpen}
               onClick={() => setCreateOpen((open) => !open)}
             >
-              Create
+              {t("common.create")}
             </button>
             {createOpen ? (
               <div className="workspace-menu scheduled-create__menu" role="menu">
@@ -79,7 +83,7 @@ export function ScheduledTasksView({
                     onCreateWithPi();
                   }}
                 >
-                  Create with pi
+                  {t("scheduled.createWithPi")}
                 </button>
                 <button
                   className="workspace-menu__item"
@@ -90,7 +94,7 @@ export function ScheduledTasksView({
                     onOpenEditor({ mode: "create" });
                   }}
                 >
-                  Set up manually
+                  {t("scheduled.setUpManually")}
                 </button>
               </div>
             ) : null}
@@ -100,15 +104,15 @@ export function ScheduledTasksView({
 
       <div className="scheduled-toolbar">
         <input
-          aria-label="Search scheduled tasks"
+          aria-label={t("scheduled.searchTasks")}
           className="skills-search"
           data-testid="scheduled-task-search"
-          placeholder="Search"
+          placeholder={t("common.search")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <div className="scheduled-tabs" role="tablist">
-          {FILTERS.map((entry) => (
+          {scheduledTaskFilters(t).map((entry) => (
             <button
               className={`scheduled-tabs__item${filter === entry.id ? " scheduled-tabs__item--active" : ""}`}
               data-testid={`scheduled-task-filter-${entry.id}`}
@@ -128,12 +132,8 @@ export function ScheduledTasksView({
 
       {visible.length === 0 ? (
         <div className="empty-panel" data-testid="scheduled-tasks-empty">
-          <h2>{filter === "active" ? "No active scheduled tasks" : "No scheduled tasks"}</h2>
-          <p>
-            {filter === "active"
-              ? "Scheduled tasks run on this device while pi-gui is open. They do not run in the cloud or after you quit."
-              : "Create a task manually or ask pi to set one up."}
-          </p>
+          <h2>{filter === "active" ? t("scheduled.noActiveTasks") : t("scheduled.noTasks")}</h2>
+          <p>{filter === "active" ? t("scheduled.runLocallyNote") : t("scheduled.emptyBody")}</p>
         </div>
       ) : (
         <div className="scheduled-task-list">
@@ -150,13 +150,15 @@ export function ScheduledTasksView({
                 onClick={() => onOpenEditor({ mode: "edit", taskId: task.id })}
               >
                 <strong className="scheduled-task-row__title">{task.title}</strong>
-                <span className="scheduled-task-row__meta">{formatScheduledTaskRowMeta(task)}</span>
+                <span className="scheduled-task-row__meta">
+                  {formatScheduledTaskRowMeta(task, new Date(), { t, locale })}
+                </span>
               </button>
               <span className="scheduled-task-row__menu-wrap">
                 <button
                   className="icon-button"
                   type="button"
-                  aria-label={`Actions for ${task.title}`}
+                  aria-label={t("scheduled.actionsFor", { title: task.title })}
                   aria-haspopup="menu"
                   aria-expanded={menuTaskId === task.id}
                   onClick={(event) => {
@@ -181,7 +183,7 @@ export function ScheduledTasksView({
                           });
                         }}
                       >
-                        Resume
+                        {t("scheduled.resume")}
                       </button>
                     ) : task.status !== "completed" ? (
                       <button
@@ -196,7 +198,7 @@ export function ScheduledTasksView({
                           });
                         }}
                       >
-                        Pause
+                        {t("scheduled.pause")}
                       </button>
                     ) : null}
                     <button
@@ -207,7 +209,7 @@ export function ScheduledTasksView({
                         onOpenEditor({ mode: "edit", taskId: task.id });
                       }}
                     >
-                      Edit
+                      {t("common.edit")}
                     </button>
                     <button
                       className="workspace-menu__item workspace-menu__item--danger"
@@ -221,7 +223,7 @@ export function ScheduledTasksView({
                         });
                       }}
                     >
-                      Delete
+                      {t("common.delete")}
                     </button>
                   </div>
                 ) : null}

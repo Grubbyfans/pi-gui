@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   desktopShortcut,
   launchDesktop,
@@ -12,6 +12,12 @@ import {
 
 /** 0.85.1 Settings rows use the catalog display name, not the provider id. */
 const OPENAI_CATALOG_TITLE = /^OpenAI$/;
+
+async function openEnglishSettings(window: Page) {
+  await window.keyboard.press(desktopShortcut(","));
+  await window.getByRole("button", { name: /^(Appearance|外观)$/ }).click();
+  await window.getByRole("combobox", { name: /^(Language|语言)$/ }).selectOption("en");
+}
 
 test("settings lets the user save an API key for a built-in provider", async () => {
   test.setTimeout(60_000);
@@ -33,7 +39,7 @@ test("settings lets the user save an API key for a built-in provider", async () 
 
   try {
     const window = await harness.firstWindow();
-    await window.keyboard.press(desktopShortcut(","));
+    await openEnglishSettings(window);
     await expect(window.getByTestId("settings-surface")).toBeVisible();
     await window.getByRole("button", { name: "Providers", exact: true }).click();
     await expect(window.locator(".view-header__title")).toHaveText("Providers");
@@ -97,7 +103,7 @@ test("settings shows environment-configured providers as managed externally", as
 
   try {
     const window = await harness.firstWindow();
-    await window.keyboard.press(desktopShortcut(","));
+    await openEnglishSettings(window);
     await expect(window.getByTestId("settings-surface")).toBeVisible();
     await window.getByRole("button", { name: "Providers", exact: true }).click();
     await expect(window.locator(".view-header__title")).toHaveText("Providers");
@@ -151,7 +157,7 @@ test("settings keeps models.json provider overrides in the external-config state
 
   try {
     const window = await harness.firstWindow();
-    await window.keyboard.press(desktopShortcut(","));
+    await openEnglishSettings(window);
     await expect(window.getByTestId("settings-surface")).toBeVisible();
     await window.getByRole("button", { name: "Providers", exact: true }).click();
     await expect(window.locator(".view-header__title")).toHaveText("Providers");
@@ -200,7 +206,9 @@ test("opening the first workspace from the empty state hydrates provider and mod
     await expect(emptyState).toBeVisible();
 
     await stubNextOpenDialog(harness, [workspacePath]);
-    await emptyState.getByRole("button", { name: "Open first folder" }).click();
+    await emptyState
+      .getByRole("button", { name: /^(Open first folder|打开第一个文件夹)$/ })
+      .click();
 
     await expect(emptyState).toHaveCount(0);
     await expect(window.getByTestId("workspace-list")).toContainText(
@@ -208,7 +216,7 @@ test("opening the first workspace from the empty state hydrates provider and mod
     );
     await expect(window.getByTestId("new-thread-composer")).toBeVisible();
 
-    await window.keyboard.press(desktopShortcut(","));
+    await openEnglishSettings(window);
     const settingsSurface = window.getByTestId("settings-surface");
     await expect(settingsSurface).toBeVisible();
     await expect(settingsSurface.getByRole("button", { name: "Refresh", exact: true })).toHaveCount(
@@ -257,7 +265,7 @@ test("providers flags the default model's provider when it is not connected", as
 
   try {
     const window = await harness.firstWindow();
-    await window.keyboard.press(desktopShortcut(","));
+    await openEnglishSettings(window);
     await expect(window.getByTestId("settings-surface")).toBeVisible();
     await window.getByRole("button", { name: "Models", exact: true }).click();
     await expect(window.locator(".view-header__title")).toHaveText("Models");
@@ -291,5 +299,71 @@ test("providers flags the default model's provider when it is not connected", as
     ).toHaveCount(0);
   } finally {
     await harness.close();
+  }
+});
+
+test("DeepSeek keys are masked, replaceable, persistent and removable through Settings", async () => {
+  test.setTimeout(90_000);
+  const userDataDir = await makeUserDataDir();
+  const agentDir = join(userDataDir, "agent");
+  const workspacePath = await makeWorkspace("deepseek-settings");
+  await seedAgentDir(agentDir, {
+    withOpenAiAuth: false,
+    withDefaultModel: false,
+    enabledModels: [],
+  });
+  const launch = () =>
+    launchDesktop(userDataDir, {
+      agentDir,
+      initialWorkspaces: [workspacePath],
+      scrubProviderEnv: true,
+      envOverrides: { PI_APP_TEST_MODE: undefined },
+    });
+  const openProviders = async (window: import("@playwright/test").Page) => {
+    await openEnglishSettings(window);
+    await window.getByRole("button", { name: "Providers", exact: true }).click();
+    await window.getByLabel("Search providers").fill("deepseek");
+  };
+  const row = (window: import("@playwright/test").Page) =>
+    window.locator(".settings-row", {
+      has: window.locator(".settings-row__title", { hasText: /^DeepSeek$/i }),
+    });
+  const first = await launch();
+  try {
+    await first.focusWindow();
+    const window = await first.firstWindow();
+    await openProviders(window);
+    await row(window).getByRole("button", { name: "Set API key" }).click();
+    const dialog = window.getByTestId("provider-api-key-dialog");
+    // Password fields intentionally have no textbox role.
+    const input = dialog.locator("input");
+    await expect(input).toHaveAttribute("type", "password");
+    await input.fill("test-deepseek-ui-key");
+    await dialog.getByRole("button", { name: "Set API key", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await row(window).getByRole("button", { name: "Manage", exact: true }).click();
+    await expect(input).toHaveValue("");
+    await input.fill("replacement-deepseek-ui-key");
+    await dialog.getByRole("button", { name: "Save key", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await window.getByRole("button", { name: "Models", exact: true }).click();
+    await window.getByLabel("Search models").fill("deepseek");
+    await expect(window.getByRole("switch", { name: /^Enable deepseek\// }).first()).toBeChecked();
+  } finally {
+    await first.close();
+  }
+  const second = await launch();
+  try {
+    await second.focusWindow();
+    const window = await second.firstWindow();
+    await openProviders(window);
+    await row(window).getByRole("button", { name: "Manage", exact: true }).click();
+    const dialog = window.getByTestId("provider-api-key-dialog");
+    await expect(dialog.locator("input")).toHaveValue("");
+    await dialog.getByRole("button", { name: "Remove saved key", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(row(window).getByRole("button", { name: "Set API key" })).toBeVisible();
+  } finally {
+    await second.close();
   }
 });

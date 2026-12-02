@@ -1,3 +1,4 @@
+import { appLocaleIds, type AppLocale } from "../../contracts/i18n/catalog";
 import { ipcMain, shell, type BrowserWindow, type IpcMainInvokeEvent } from "electron";
 import path from "node:path";
 import type { SessionRef } from "@pi-gui/session-driver";
@@ -183,6 +184,7 @@ export interface DesktopIpcOwners {
 
 export interface DesktopIpcCapabilities {
   readonly ping: () => string;
+  readonly setLocale?: (locale: AppLocale) => void;
   readonly theme: ThemeManager;
   readonly editors: EditorService;
   readonly openExternal: (url: string) => Promise<void>;
@@ -295,6 +297,16 @@ export function registerDesktopIpc({
     windows.windowForSender(event.sender);
     return capabilities.ping();
   });
+  handleMainFrame(
+    desktopIpc.setLocale,
+    (value) => {
+      if (typeof value !== "string" || !appLocaleIds.some((locale) => locale === value)) {
+        throw new Error("Unsupported locale.");
+      }
+      return value as AppLocale;
+    },
+    (locale) => capabilities.setLocale?.(locale),
+  );
   ipcMain.handle(desktopIpc.getThemeMode, (event) => {
     windows.windowForSender(event.sender);
     return capabilities.theme.getMode();

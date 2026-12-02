@@ -5,6 +5,10 @@ import { expect, test } from "@playwright/test";
 
 // These are executable examples and format names, rather than untranslated prose.
 const technicalCopy = new Set([
+  "pi-gui",
+  "Tab",
+  "Esc",
+  "&#x25BC;",
   "URL",
   "API",
   "OAuth",
@@ -37,20 +41,12 @@ const sourceRoot = resolve(__dirname, "../../src");
  * Surfaces that are fully translated. A directory entry covers every `.tsx` file in
  * it, so a new Settings section is checked without anyone adding it here.
  */
-const translatedSurfaces = [
-  "features/settings",
-  "app/secondary-surface.tsx",
-  "app/secondary-surfaces.tsx",
-];
+const translatedSurfaces = ["features", "app"];
 
 async function surfaceFiles(): Promise<readonly string[]> {
   const files: string[] = [];
   for (const surface of translatedSurfaces) {
-    if (surface.endsWith(".tsx")) {
-      files.push(surface);
-      continue;
-    }
-    const entries = await readdir(resolve(sourceRoot, surface));
+    const entries = await readdir(resolve(sourceRoot, surface), { recursive: true });
     files.push(
       ...entries.filter((name) => name.endsWith(".tsx")).map((name) => `${surface}/${name}`),
     );
