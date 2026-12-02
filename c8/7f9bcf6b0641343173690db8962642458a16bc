@@ -1,0 +1,167 @@
+apps/desktop/src/features/threads/new-thread-view.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,127,149-151,164-165,167,222,225,288,300,307,346,354
+  s_b4998555957bd8::t_b908cf7ba56dc9 319
+apps/desktop/src/features/threads/extension-flags-selector.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 42,77,111-113,137
+  s_b4998555957bd8::t_1e42dc7734d300 1,25-26,147,149
+apps/desktop/src/features/threads/thread-actions.tsx
+  s_b4998555957bd8::t_48273903c8b342 1
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 66,74,83,91,97,107,115,121
+apps/desktop/src/i18n/catalog.ts
+  s_b4998555957bd8::t_53317aabb88733 1
+apps/desktop/tests/production/packaged-provider-settings.spec.ts
+  s_b4998555957bd8::t_2b7adf68eb23bd 1-62,64,66-69
+  s_b4998555957bd8::t_544a77b66ca648 63,65
+apps/desktop/tests/core/provider-settings.spec.ts
+  s_b4998555957bd8::t_b908cf7ba56dc9 209-211
+  s_b4998555957bd8::t_d56f757dfccc8e 3,16-21,42,106,160,219,268,304-323
+  s_b4998555957bd8::t_d1914a50f8ea96 324-369
+apps/desktop/tests/production/packaged-smoke-assertions.ts
+  s_b4998555957bd8::t_b908cf7ba56dc9 3,31,34,36,39
+apps/desktop/src/features/threads/open-in-editor-button.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,12-13,15,17-18,42,45,55,59,100
+apps/desktop/src/features/threads/sidebar-toggle-button.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,18,22,33
+apps/desktop/src/i18n/AGENTS.md
+  s_b4998555957bd8::t_5429a9ba455c20 3-5,102-106
+apps/desktop/src/features/threads/hooks/use-open-in-editor.ts
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,34,119,158
+apps/desktop/src/features/threads/hooks/use-new-thread-controller.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,53,106-113,304,310
+apps/desktop/tests/unit/renderer-copy.spec.ts
+  s_b4998555957bd8::t_48273903c8b342 44,49
+  s_b4998555957bd8::t_3eac603e0a5cd6 8-11
+apps/desktop/tests/unit/scheduled-task-schedule.spec.ts
+  s_b4998555957bd8::t_b908cf7ba56dc9 189-194
+  s_b4998555957bd8::t_632ada47ec1a68 1,180-188,195
+apps/desktop/tests/core/settings-language.spec.ts
+  s_b4998555957bd8::t_b908cf7ba56dc9 101-106,115
+  s_b4998555957bd8::t_3a06ad09bc879d 1,11,53-64,107-114
+  s_b4998555957bd8::t_d21b388948a52c 89-94,134-137
+apps/desktop/electron/main.ts
+  s_b4998555957bd8::t_48273903c8b342 896,898,903,907,910,912-914,916,919,922-924,926-961,1220-1223,1266,1270,1622
+  s_b4998555957bd8::t_f5da1466f7f446 1,379-381,738,742,791-793,807-808,816,818,825,827,841,845,853,855-857,859,863,866,875,884,893,925,1623
+packages/pi-sdk-driver/test/runtime-supervisor-extension-providers.test.mts
+  s_b4998555957bd8::t_44c78d13591e27 356-359
+  s_b4998555957bd8::t_8c488c377be13b 3,327-355,360-405
+apps/desktop/src/i18n/translate.ts
+  s_b4998555957bd8::t_53317aabb88733 1
+apps/desktop/src/i18n/messages/en.ts
+  s_b4998555957bd8::t_53317aabb88733 1
+docs/development/PROGRESS.md
+  s_b4998555957bd8::t_d057107da1579b 1-2
+  s_b4998555957bd8::t_f59cc8e633e2bc 3-15
+apps/desktop/src/features/threads/chat-header-actions.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,26,30,39
+apps/desktop/src/features/threads/thread-switcher.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,12,24,26
+apps/desktop/src/i18n/plural.ts
+  s_b4998555957bd8::t_53317aabb88733 1
+apps/desktop/src/features/threads/sidebar.tsx
+  s_b4998555957bd8::t_1e9d8dbc1de5cf 1,144,455,470,480,489,499,509,519,526,539,557-558,570,802,867,869,887,913,928,940,950,959,976,996,1002,1060,1065,1068,1087,1156-1157,1178,1290,1305,1312,1330,1337,1346-1347,1403,1418,1486,1488,1491,1625,1726-1730,1740,1746,1760,1772-1774
+  s_b4998555957bd8::t_175de33ff5b76d 1632-1634,1680-1682,1718-1720,1800,1821,1827,1837
+apps/desktop/src/i18n/messages/zh-CN.ts
+  s_b4998555957bd8::t_53317aabb88733 1
+apps/desktop/contracts/i18n/catalog.ts
+  s_b4998555957bd8::t_90ceed786c0126 1-92
+apps/desktop/contracts/i18n/messages/en.ts
+  s_b4998555957bd8::t_c4b7c35c652dbf 1-1020
+apps/desktop/contracts/i18n/messages/zh-CN.ts
+  s_b4998555957bd8::t_483a11de5975de 1-940
+apps/desktop/contracts/i18n/plural.ts
+  s_b4998555957bd8::t_a3bd0710a8de03 1-21
+apps/desktop/contracts/i18n/translate.ts
+  s_b4998555957bd8::t_27c531a4158d24 1-105
+apps/desktop/contracts/ipc.ts
+  s_b4998555957bd8::t_04a407c0ffbda2 241,728
+apps/desktop/contracts/scheduled-tasks.ts
+  s_b4998555957bd8::t_58c740b943a506 328-352,356,358,364-365,371-374,378-381,383-386,388-394,396,400-412,415-419,426,430,433-436,440-443,446-449,452-457,462,467
+apps/desktop/electron/ipc/register-desktop-ipc.ts
+  s_b4998555957bd8::t_fee3af607b9f95 1,187,300-309
+apps/desktop/electron/platform/native-i18n.ts
+  s_b4998555957bd8::t_95ff3fd45a6bf3 1-15
+apps/desktop/electron/platform/notification-manager.ts
+  s_b4998555957bd8::t_835a0a2a1c391d 1,154,443,452
+apps/desktop/electron/platform/update-checker.ts
+  s_b4998555957bd8::t_ac0f7d3f9c794b 1,41-42,69,72,79,84,92,98
+apps/desktop/electron/preload.ts
+  s_b4998555957bd8::t_cca9f72bba4e22 122
+apps/desktop/src/app/App.tsx
+  s_b4998555957bd8::t_e7efcdf89e0796 98,101,201-208,1057,1065-1067,1145-1149,1163,1167,1170,1312-1314,1316,1327,1335-1339,1407
+apps/desktop/src/features/command-palette/command-palette-surface.tsx
+  s_b4998555957bd8::t_5c096dd816afba 2,17,77,119,123-127,162-165,168-185,187-188,191,193,195,197,199-202,204-205,208,217,225-227,229-241,248
+apps/desktop/src/features/command-palette/command-palette.tsx
+  s_b4998555957bd8::t_1a2e086ff8354d 10,67,207,217-221,304,307,311,316,320
+apps/desktop/src/features/command-palette/palette-sections.ts
+  s_b4998555957bd8::t_72399a63f064d4 1,10-17,47-57,62-64,66,68,71-72,79-81,110-118,124,140
+apps/desktop/src/features/conversation/composer-commands.ts
+  s_b4998555957bd8::t_7881cdea98b939 10,67,73-74,83-84,93-94,103-104,113-114,123-124,133-134,143-144,153-154,163-164,173-174,183-184,188,190,193-194,198-199,203-204,208-209,213-214,216,226,242,246,251,267,272,292,300,337,344,350,356,366,374-375,421,423,426,429,432,435,438,440,473,476,490-493,498,501,503,506,508,511,522,537
+apps/desktop/src/features/conversation/context-meter.tsx
+  s_b4998555957bd8::t_a359e7bca61d44 7,21,33-34,69,72-79,83-86,90,93-96,103,107-110,113-115,123,125,129,133-138,157,160-165,169,171,176,178,208-213,241,246-248
+apps/desktop/src/features/conversation/hooks/use-composer-draft-sync.ts
+  s_b4998555957bd8::t_3a00b3079b6edb 1,39-41,226,233
+apps/desktop/src/features/conversation/hooks/use-running-label.ts
+  s_b4998555957bd8::t_3109e2a3e1cf94 1,5-6,9,15,21,26,28,34,39-41
+apps/desktop/src/features/conversation/hooks/use-session-composer.tsx
+  s_b4998555957bd8::t_738700fb8c179d 1,53,118
+apps/desktop/src/features/conversation/model-selector.tsx
+  s_b4998555957bd8::t_4430295aad98f7 5,8,35-37,41-44,69-70,124,149-151,161,164,187-188
+apps/desktop/src/features/conversation/thread-search.tsx
+  s_b4998555957bd8::t_0b3a6089ab9339 2,25,32,50-54,58,67,75-80
+apps/desktop/src/features/conversation/timeline-item.tsx
+  s_b4998555957bd8::t_2d0acf1b485e1a 43,150,177,182,193-195,226-228,252,254,260,290,299,343,348,368,393,407,441,446,496-499,503,506-508
+apps/desktop/src/features/scheduled-tasks/scheduled-task-chip.tsx
+  s_b4998555957bd8::t_5750137644ec6a 1,11,14,16
+apps/desktop/src/i18n/index.tsx
+  s_b4998555957bd8::t_1d5deb9ea00ba6 105-110
+apps/desktop/src/lib/string-utils.ts
+  s_b4998555957bd8::t_ad4ae2d65071a3 1,10,22-23,25,27,29,31,33
+scripts/new-locale.mjs
+  s_b4998555957bd8::t_1f22c0a6f3a0ab 19
+scripts/new-locale.test.mjs
+  s_b4998555957bd8::t_3a0ceee011efd2 32,49,51,108,132,154,172
+apps/desktop/src/features/conversation/tree-modal.tsx
+  s_b4998555957bd8::t_a59328cdb04e88 15,70,319,321,325,349,358,361,371,373-374,380,391-395,414,429,439,442,450,459,466,468,476,478,486,488,496,498,508,510-511,520,533,732,736-737,771-774,779,781,785,787,789,794,796,798
+apps/desktop/src/features/extensions/extension-view-panel.tsx
+  s_b4998555957bd8::t_e324af1530769f 3,42,45-46,105-108,129,135,153,164,182-185,200,218,225,247,290,295,297,304
+apps/desktop/src/features/extensions/extensions-view.tsx
+  s_b4998555957bd8::t_3e4389bd3fe57f 6,13-14,19-27,51,56-57,62,96,110,114,131,134,136-137,140,143,150-153,160-161,170,172-187,191,194-196,201-202,246,249,270,282-283,288,296,301
+apps/desktop/src/features/extensions/skills-view.tsx
+  s_b4998555957bd8::t_167e387ca29fa0 3,11-17,41,46,48,54,72,79,83,94-95,100,103-104,108-110,113-116,132,134-147
+apps/desktop/src/features/extensions/use-extension-host-actions.ts
+  s_b4998555957bd8::t_268c64d9904565 3,22-24,41,43,78
+apps/desktop/src/features/scheduled-tasks/scheduled-tasks-view.tsx
+  s_b4998555957bd8::t_6fd4a62f4b4574 2,29-38,49,60-61,73,86,97,107,110,115,135-136,153-155,161,186,201,212,226
+apps/desktop/src/features/threads/hooks/use-thread-actions.ts
+  s_b4998555957bd8::t_7c7e6942e87d4f 1,73,190
+apps/desktop/src/features/threads/hooks/use-workspace-menu.tsx
+  s_b4998555957bd8::t_2b0c4c2bf6a388 1,55,146,176
+apps/desktop/src/features/workbench/diff-panel.tsx
+  s_b4998555957bd8::t_69aca3422e2753 18,51,114,148,426-428,433,436-437,441-443,457-458,464,471-477,481,502-504,506-508,528,531,536-537,541,551,561,567-568,571,592-593,602-604,609,617-620,628,634,677-686,688,692-702,736,745,752,757-759,768,774,776
+apps/desktop/src/features/workbench/file-editor-pane.tsx
+  s_b4998555957bd8::t_aa7868ef1a98b1 2,42-51,64,119-123,149,173,177,201,208,231,246,255,258,261,267,270,281
+apps/desktop/src/features/workbench/file-explorer.tsx
+  s_b4998555957bd8::t_1b70fc11188742 2,30,60,62,64,68-72,75,79,84
+apps/desktop/src/features/workbench/terminal-panel.tsx
+  s_b4998555957bd8::t_7332c015ec608c 17,27,330-334,360,377-378,390-391
+apps/desktop/src/features/workbench/workbench.tsx
+  s_b4998555957bd8::t_2209b2b96ca5ab 9,11,36-37,65,134,141,148-149,188,193,204,210-212,218,224,235,248,252-254,281-284,290,319,325,333-334,337,341,349
+apps/desktop/tests/unit/i18n.spec.ts
+  s_b4998555957bd8::t_c4b38720645da6 156-161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c87f9bcf6b0641343173690db8962642458a16bc",
+  "prompts": {},
+  "sessions": {
+    "s_b4998555957bd8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23547-d43b-7260-bcc2-05befc14c6b0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "周康 <1412873631@qq.com>"
+    }
+  }
+}
